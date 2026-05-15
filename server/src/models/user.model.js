@@ -13,12 +13,19 @@ const userSchema = mongoose.Schema(
       type: String,
       trim: true,
       required: [true, "Password is required"],
+      minlength: 6,
     },
     email: {
       type: String,
       trim: true,
       required: [true, "Email is required"],
-      unique: [true, "Email should be unique"]
+      unique: [true, "Email should be unique"],
+      lowercase: true,
+    },
+    role: {
+      type: String,
+      enum: ["user", "admin"],
+      default: "user",
     },
     refreshToken: {
       type: String,
@@ -29,19 +36,9 @@ const userSchema = mongoose.Schema(
   }
 )
 
-//password hash
-userSchema.pre('save', function () {
-  if (!this.isModified('password')) return 
-
-  this.password = bcrypt.hashSync(this.password, 10)
-})
-
-//compare password
-userSchema.methods.comparePassword = function (password) {
-  return bcrypt.compareSync(password, this.password)
-}
 
 
-const userModel = mongoose.model("user", userSchema)
+
+const userModel = mongoose.model("User", userSchema)
 
 module.exports = userModel
